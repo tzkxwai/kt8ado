@@ -1,0 +1,92 @@
+@model kt8_ado.Models.CryptoViewModel
+@using kt8_ado.Models
+@{
+    ViewData["Title"] = "Шифрование";
+}
+
+<div class="row g-4">
+    <div class="col-12">
+        <h1 class="h3 mb-1">Шифрование и дешифрование</h1>
+        <div class="text-muted">AES (CBC/PKCS7) или RSA (OAEP SHA-256)</div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Error))
+    {
+        <div class="col-12">
+            <div class="alert alert-danger mb-0">@Model.Error</div>
+        </div>
+    }
+
+    <form method="post" class="col-12">
+        @Html.AntiForgeryToken()
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-12 col-md-4">
+                        <label asp-for="Algorithm" class="form-label"></label>
+                        <select asp-for="Algorithm" class="form-select" asp-items="Html.GetEnumSelectList<CryptoAlgorithm>()"></select>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="PlainText" class="form-label"></label>
+                        <textarea asp-for="PlainText" class="form-control" rows="4" placeholder="Введите текст..."></textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="CipherTextBase64" class="form-label"></label>
+                        <textarea asp-for="CipherTextBase64" class="form-control font-monospace" rows="4" placeholder="Base64 шифртекст..."></textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary" formaction="@Url.Action("Encrypt","Crypto")">Зашифровать</button>
+                            <button type="submit" class="btn btn-outline-primary" formaction="@Url.Action("Decrypt","Crypto")">Дешифровать</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-0">
+            <div class="col-12 col-lg-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                        <div class="fw-semibold">AES</div>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary" formaction="@Url.Action("GenerateAes","Crypto")">Сгенерировать</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label asp-for="AesKeyBase64" class="form-label"></label>
+                            <textarea asp-for="AesKeyBase64" class="form-control font-monospace" rows="2"></textarea>
+                        </div>
+                        <div class="mb-0">
+                            <label asp-for="AesIvBase64" class="form-label"></label>
+                            <textarea asp-for="AesIvBase64" class="form-control font-monospace" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                        <div class="fw-semibold">RSA</div>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary" formaction="@Url.Action("GenerateRsa","Crypto")">Сгенерировать</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label asp-for="RsaPublicKeyPem" class="form-label"></label>
+                            <textarea asp-for="RsaPublicKeyPem" class="form-control font-monospace" rows="6"></textarea>
+                        </div>
+                        <div class="mb-0">
+                            <label asp-for="RsaPrivateKeyPem" class="form-label"></label>
+                            <textarea asp-for="RsaPrivateKeyPem" class="form-control font-monospace" rows="6"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+</form>
+</div>
+
